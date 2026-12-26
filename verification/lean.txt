@@ -1,0 +1,24 @@
+RowLaws.all_rows_separated :
+  ∃ ε,
+    0 < ε ∧
+      ∀ (L : ℕ),
+        50 ≤ L →
+          ∀ (n : ℕ),
+            2 ^ L ≤ n →
+              n < 2 ^ (L + 1) →
+                ∃ u, ε < |↑(RowLaws.theta (↑L - ↑(Nat.digits 2 n).sum + u) n) / (↑n + 1) - RowLaws.Phi (u / √↑L)|
+def RowLaws.preprint21 : Prop :=
+∀ (ε : ℝ), 0 < ε → (fun L => ↑(#(RowLaws.exceptions ε L))) =O[atTop] fun L => 2 ^ L / √↑L
+'RowLaws.joint_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.centered_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.row_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.normal_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.normalized_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.all_rows_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.all_exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.not_preprint21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.rowMoment_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.rowMoment_concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.atypical_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.rowMoment_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RowLaws.rowMoment_witness' depends on axioms: [propext, Classical.choice, Quot.sound]

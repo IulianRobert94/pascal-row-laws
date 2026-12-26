@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite Iulian Robert Andrei. OpenAI Codex was used as a research, verification and writing tool."
+title: "Local laws for Pascal rows and a prime cutoff of Erdős"
+authors:
+  - family-names: "Andrei"
+    given-names: "Iulian Robert"
+    affiliation: "Independent researcher, Bucharest, Romania"
+    email: "andreiiulianrobert@gmail.com"
+    website: "https://github.com/IulianRobert94"
+version: "1.0.0"
+repository-code: "https://github.com/IulianRobert94/pascal-row-laws"
+date-released: 2026-12-26

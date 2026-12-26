@@ -1,0 +1,6 @@
+Three exact methods agree for 750 rows and primes.
+L    samples   mean centered second moment / L
+  50     256                    0.488488
+ 200     256                    0.498111
+1000     128                    0.499603
+4000      32                    0.499527

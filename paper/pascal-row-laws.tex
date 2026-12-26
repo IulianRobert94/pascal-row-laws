@@ -1,0 +1,523 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Local laws for Pascal rows and a prime cutoff of Erdős},pdfauthor={Iulian Robert Andrei}}
+\definecolor{ink}{HTML}{123547}
+\definecolor{accent}{HTML}{096960}
+\definecolor{teal}{HTML}{096960}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Local laws for Pascal rows}}
+\fancyhead[R]{\small\color{ink}Iulian Robert Andrei}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\bit}{\ell}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sep}{\enspace$\cdot$\enspace}
+\newcommand{\Sref}[1]{\S\ref{#1}}
+\setlength{\parskip}{3pt plus 0.9pt minus 0.8pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks
+\raggedbottom
+\DeclareMathOperator{\rad}{rad}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\1}{\mathrm{1}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ph}{\varphi}
+\newcommand{\negl}{o_{\Prob}(1)}
+\newcommand{\dlt}{\mathop{\longrightarrow}\limits^{\mathrm d}}
+\newcommand{\wt}{\widetilde}
+\newtheorem{corollary}[theorem]{Corollary}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{NUMBER THEORY}\hfill 26 December 2026}\par
+\vspace{2pt}\hrule height .6pt
+\vspace{12pt}
+{\raggedright\LARGE\bfseries\color{ink}Local laws for Pascal rows\\and a prime cutoff of Erd\H{o}s\par}
+\vspace{10pt}
+\noindent{\large Iulian Robert Andrei}\par
+\noindent{\small Independent researcher, Bucharest, Romania\\
+\href{mailto:andreiiulianrobert@gmail.com}{andreiiulianrobert@gmail.com}\sep
+\href{https://github.com/IulianRobert94}{github.com/IulianRobert94}}\par
+\vspace{12pt}
+
+\noindent\textbf{Abstract.}
+How far up the primes must we go before their contributions to a binomial coefficient exceed $n^2$? For a typical entry in a large row the answer is $7$ or $11$, with equal limiting probabilities. Within an individual row the proportion at $7$ has a nondegenerate limit law over the rows. We prove a joint local limit theorem for the valuations at any finite set of primes, with a description of the possible mixtures in row prefixes. An elementary second-moment identity also disproves the normalization printed in Theorem~2.1 of arXiv:1710.10884v1. We give a replacement with an exponentially small exceptional fraction. The moment obstruction and the negation of the displayed preprint statement have been checked in Lean.
+
+\section{Two kinds of variation}
+
+Write $Y_p=Y_p(n,k)=\nu_p\binom nk$. For fixed $n$ we give the $n+1$ choices $0\le k\le n$ equal probability, denoted by $\Prob_n$. For a real $x$ put
+\[
+  \Theta_p(x,n)=\#\{0\le k\le n:Y_p\le x\}.
+\]
+Write $s_p(n)$ for the base-$p$ digit sum and $\Phi,\ph$ for the standard normal distribution function and density. All unmarked logarithms are natural. When studying row statistics we draw $n$ uniformly from the integers in $[X,2X)$, with $X$ a positive integer tending to infinity.
+
+On p.~77 of \cite{E}, Erd\H{o}s asks for estimates of
+\[
+ B(n,k)=\min\left\{y\ge 2:\prod_{p\le y}p^{Y_p}>n^2\right\},
+\]
+where $p$ runs over primes and the empty minimum is infinity. For $n$ large, only the three columns at each end have infinite cutoff. Let $R_j(n)$ be the fraction of all entries of row $n$ with cutoff $j$.
+
+\begin{theorem}\label{t:first}
+With $Z$ standard normal,
+\[
+   (R_7(n),R_{11}(n)) \ \dlt\
+   \big(\Phi(Z/\sqrt 2),1-\Phi(Z/\sqrt 2)\big).
+\]
+In particular the two expected fractions tend to $1/2$, and the fraction outside these two primes tends to zero in probability.
+\end{theorem}
+
+For example, the limiting probability that $R_7(n)$ exceeds $x\in(0,1)$ is $1-\Phi(\sqrt{2}\,\Phi^{-1}(x))$. Thus averaging all the entries conceals fluctuations of order one from row to row. The threshold is critical because each fixed prime typically contributes about $\frac12\log n$ to the logarithm. The fluctuation of the four-prime mean across rows has half the variance of the fluctuation within a row.
+
+This question is adjacent to Erd\H{o}s problem~684. There the cutoff is tied to $k$ and one studies the \emph{least column} giving a crossing. Li~\cite{Li} proves a normal order for that column and a limit law with $k$ prescribed in the logarithmic range. Here the prime set is fixed and one observes the whole row. The worst-case order asked for in problem~684 remains a separate question.
+
+\subsection*{A scale to be corrected}
+With $L=\lfloor\log_2 n\rfloor$, put
+\[
+  D_n(a)=\sup_{u\in\R}\left|
+  \frac{\Theta_2(L-s_2(n)+u,n)}{n+1}-\Phi(u/a)\right| \qquad(a>0).
+\]
+Theorem 2.1 of the preprint by Spiegelhofer and Wallner \cite{SW} asserts that, for each fixed $\epsilon>0$, the number of rows in $[2^L,2^{L+1})$ having a discrepancy at least $\epsilon$ for some $u$ at scale $\sqrt L$ is $O_\epsilon(2^L/\sqrt L)$. We refer specifically to the formula in the 2017 arXiv version, including the definition of $\Phi$ on the same page. We have not checked the typeset journal theorem.
+
+\begin{theorem}\label{t:fix}
+There is an absolute $\epsilon_0>0$ such that, for every $L\ge 50$ and every $2^L\le n<2^{L+1}$, the discrepancy at scale $\sqrt L$ exceeds $\epsilon_0$ for some $u$. At the corrected scale one has, for each $\epsilon>0$ and some $b_\epsilon>0$,
+\[
+   \#\{2^L\le n<2^{L+1}:D_n(\sqrt{L/2})\ge\epsilon\}
+       \ll_\epsilon 2^L\exp(-b_\epsilon L).
+\]
+\end{theorem}
+
+The negative assertion has a short proof, independent of the analytic estimates. For the positive results we start with Kummer's description of valuations by borrows. Matrix recurrences for row generating polynomials are classical, see e.g.\ Rowland~\cite{R}. A related Gaussian approximation for $s_2(k+t)-s_2(k)$ with $t$ fixed and $k$ sampled by natural density appears in \cite{SW2}. In a fixed row one also conditions on the final state. Joint laws for digit sums in several bases include \cite{DS,MS}. Our conditional variables involve \emph{both} $k$ and $n-k$. We use cancellation in four adjacent digits, including cancellation against an arbitrary linear phase. This gives an estimate for one fixed row at a time.
+
+\section{Finite identities and the obstruction}\label{s:finite}
+
+Fix a prime $p$. Set $N=n+1$, $m=\lfloor\log_p n\rfloor$ for $n\ge1$ and
+\[
+ P_i=p^i,\quad r_i=(n\bmod P_i)+1,\quad u_i=r_i/P_i,
+ \quad A_i=P_i u_i(1-u_i).
+\]
+A borrow out of the first $i$ positions in the subtraction $n-k$ has indicator $X_i=\1_{\{k\bmod P_i\ge r_i\}}$. Subtraction of the floor sums for the three factorials gives
+\[
+ Y_p=\sum_{i=1}^{m} X_i,\qquad
+ F_i=X_i-(1-u_i).
+\]
+For later use the following two parameters are defined for \emph{any} truncation length $a\ge 0$,
+\begin{align}
+ M_p(a)&=\sum_{i=1}^a (1-u_i)
+   =a-\frac{s_p(w)+1-(w+1)/p^a}{p-1},
+   \quad w=n\bmod p^a, \label{eq:m}\\
+ V_p(a)&=\frac{p+1}{p-1}\sum_{i=1}^a u_i(1-u_i).\label{eq:v}
+\end{align}
+In \eqref{eq:m} expand $w$ in digits and sum the geometric progressions. Replacing $w$ by $n$ gives the same expression if $a=m$, since only the leading digit was removed. Unless specified, $M=M_p(m)$ and $V=V_p(m)$.
+
+\begin{lemma}\label{l:finite}
+For $1\le i\le j$ one has
+\[
+ \sum_{k=0}^n F_i=-A_i,\qquad
+ \sum_{k=0}^n F_i F_j=A_i\big(\lfloor n/P_j\rfloor+1-u_j\big).
+\]
+Consequently $\E_n Y_p=M+O_p(1)$ and $\Var_n Y_p=V+O_p(1)$, with constants depending only on the prime.
+\end{lemma}
+\begin{proof}
+Over a period of length $P_i$, the sum of $F_i$ is zero and over the first $r_i$ positions the sum is $-A_i$. These two conclusions also hold with lengths $P_j$ and $r_j$, since $P_i\mid P_j$ and $r_j\equiv r_i\bmod P_i$. Write $F_j=u_j-\1_{\{k\bmod P_j<r_j\}}$. The product sums to $A_i$ over a complete $P_j$-period and to $A_i(1-u_j)$ over its first $r_j$ places. This proves both formulas, including the case $r_j=P_j$.
+
+After division by $N$ the second expression equals
+$p^{i-j}u_i(1-u_i)+O(P_i/N)$. Summing the errors for $i\le j\le m$ costs $O_p(1)$, as does extending the geometric series in $j-i$ to infinity for each $i$. The diagonal and twice the strictly upper part give the factor $1+2/(p-1)$. The mean shift is $-\sum A_i/N=O_p(1)$, so its square costs only $O_p(1)$ as well.
+\end{proof}
+
+\subsection*{Proof of the first part of Theorem~\ref{t:fix}}
+For $p=2$ put $c=L-s_2(n)$. Then $M-c=N/2^L-1\in[0,1]$. Since the mean of $\sum_i F_i$ is nonpositive, its cross term with this shift is nonpositive. For each fixed $j$, the diagonal plus twice the terms $i<j$ in the \emph{unnormalized} product sum contribute at most
+\[
+  \frac{2^j+2\sum_{1\le i<j}2^i}{4}(n/2^j+1)
+  \ \le\ \frac{3}{4}(n+2^j).
+\]
+Sum this in $j$, divide by $N$, and allow one for the squared shift. We obtain
+\[
+  \E_n(Y_2-c)^2\ \le\ \tfrac34 L+\tfrac52,\qquad
+  \E_n\left(\frac{Y_2-c}{\sqrt L}\right)^2\le\tfrac45
+          \quad (L\ge 50).
+\]
+Choose a finite $T>0$ with $\int_0^T\Prob(Z^2>t)\,dt>9/10$. If the distribution function of $W=(Y_2-c)/\sqrt L$ is within $\epsilon$ of $\Phi$ everywhere, subtraction at the two endpoints gives
+\[
+ \Prob(Z^2>t)\le \Prob_n(W^2\ge t)+2\epsilon.
+\]
+Integrating up to $T$ yields $9/10<4/5+2T\epsilon$, which is impossible for $\epsilon=1/(20T)$. The argument uses no convergence of unbounded moments.\hfill$\square$
+
+\subsection*{Sharp and typical second moments}
+The obstruction admits the following precise finite form, also checked in Lean. Set $E_L(n)=\E_n(Y_2-c)^2$. For $L\ge1$,
+\begin{gather}
+  \frac{2L}3-\frac92\le
+      \max_{2^L\le n<2^{L+1}}E_L(n)
+               \le\frac{2L}3+\frac{15}4,\label{eq:max}\\
+  2^{-L}\sum_{2^L\le n<2^{L+1}}\big(E_L(n)-L/2\big)^2
+                  \le\frac56 L+\frac{49}2 . \label{eq:ms}
+\end{gather}
+In particular the fraction of rows with $|E_L(n)-L/2|\ge\delta L$ is at most $26/(\delta^2 L)$ for each $\delta>0$.
+
+To keep the constants explicit, let $a_i=3u_i(1-u_i)$, $u_0=1$, $S_j=\sum_{i=1}^j F_i$, $D_j=\sum_{i=1}^j A_i$ and $V_j=\sum_{i=1}^j a_i$. Put
+\[
+      T_j=\sum_{k=0}^n S_j(k)^2 + N(2D_j/2^j-V_j).
+\]
+Lemma~\ref{l:finite} gives $T_0=0$ and $T_j-T_{j-1}=(2D_{j-1}+A_j)(1-2u_j)$. Since $0\le D_j\le (2^j-1)/2$, this yields $|T_L|\le 3(2^L-1)/2$. The shift $\Delta=M-c$ adds $\Delta^2-2\Delta D_L/N\in[-1,1]$ to the average of $S_L^2$. Hence
+\begin{equation}\label{eq:comparison}
+                         |E_L(n)-V_L|\le 7/2.
+\end{equation}
+
+We have $u_{i+1}=u_i/2$ or $(1+u_i)/2$. Completing a square gives $2a_{i+1}+a_i\le 2$ in either case. Consequently $3V_L\le2L+a_L$, proving the upper bound. For the lower bound choose the unique row in the block with $3(n+1)\equiv1\bmod 2^L$. Then $3r_i$ equals $2^i+1$ or $2^{i+1}+1$ for each $1\le i\le L$. Thus $a_i\ge2/3-2^{-i}$. Sum and apply \eqref{eq:comparison}.
+
+For \eqref{eq:ms}, expose the low digits from right to left in a uniform row of the dyadic block. Write $b_i=a_i-1/2$ and $U_j=\sum_{i=1}^j b_i$. The two alternatives for the next digit give $\E(b_{j+1}\mid d_0,\ldots,d_{j-1})=b_j/4$. Since $b_i^2\le1/4$,
+\[
+   \E U_{j+1}b_{j+1}\le\tfrac14\E U_jb_j+\tfrac14\le\tfrac13
+\]
+by induction. Similarly $\E U_{j+1}^2\le \E U_j^2+\tfrac16+\tfrac14$. Hence $\E U_L^2\le5L/12$ and \eqref{eq:comparison} proves \eqref{eq:ms} by $(x+y)^2\le2x^2+2y^2$. Here $d_j$ denotes digit $j$, starting from the units digit.
+
+\section{Cancellation on a block of digits}\label{s:cancel}
+
+Let $d_j$ be the base-$p$ digits of $n$, numbered from zero, and let $e_j$ denote the digits of $k$. With $X_0=0$ the update is
+\[
+         X_{j+1}=\1_{\{e_j+X_j>d_j\}}.
+\]
+Call an adjacent pair $d_{j-1},d_j$ active unless it equals $(0,0)$ or $(p-1,p-1)$. Let $B_a$ count active pairs among the first $a$ digits. Uniformly in $n,a$,
+\begin{equation}\label{eq:active}
+   B_a\ll_p V_p(a)\ll_p 1+B_a.
+\end{equation}
+Indeed, $u_{j+1}=(d_j+u_j)/p$ with $u_0=1$, so an active pair places $u_{j+1}$ in $[p^{-2},1-p^{-2}]$. During a constant run of extreme digits the distance to the corresponding endpoint decreases geometrically. Splitting at active pairs bounds the sum of the energies by a constant per piece.
+
+\begin{lemma}\label{l:four}
+Put $Q=p^a$, and $G(k)=\exp(\ii t\sum_{i=1}^a X_i(k))$ with $|t|\le\pi$. For arbitrary real $\alpha$,
+\[
+   \left|\frac{1}{Q}\sum_{k<Q}G(k)\exp(\ii\alpha k)\right|
+     \le C_p\exp(-c_p V_p(a)t^2).
+\]
+Here and below sums over $k<Q$ start at zero. The same bound holds with an extra terminal weight of modulus at most one depending on $X_a$.
+\end{lemma}
+\begin{proof}
+Process independent uniform digits in increasing order. The matrix of a stretch of digits has entries given by the expected phase times the indicator of the output borrow for each input borrow. Its maximum absolute row sum is at most one and these norms are submultiplicative.
+
+Given an active pair at $j-1,j$, use positions $j-1,\ldots,j+2$. The first digit of $k$ can be chosen to force an incoming state $b=X_j$ with $0\le d_j-b\le p-2$. If $d_j=0$ choose $e_{j-1}=0$ as $d_{j-1}>0$. If $d_j=p-1$ choose $e_{j-1}=p-1$ as $d_{j-1}<p-1$. Otherwise either forced state serves, obtained by taking $e_{j-1}\ne d_{j-1}$.
+
+At position $j$ compare $d_j-b$ and $d_j-b+1$, giving outgoing states zero and one. A digit $e_{j+1}\ne d_{j+1}$ resets this difference while $e_{j+1}=d_{j+1}$ copies it. In both tests choose $e_{j+2}\ne d_{j+2}$ to reset the last state. We have two pairs of paths, each pair ending in the same state and differing in $k$ by $p^j$. Their phase differences are
+\[
+             \alpha p^j+t\qquad\text{and}\qquad \alpha p^j+2t.
+\]
+At least one has distance at least $|t|/2$ from $2\pi\Z$. The corresponding two paths have weight $p^{-4}$ each. Grouping them before using the triangle inequality gives an absolute row sum at most $1-c_pt^2$.
+
+Omit at most two terminal pair positions and greedily choose disjoint four-digit stretches from left to right. At least $(B_a-2)/4$ are available. Multiply the norm estimates and apply \eqref{eq:active}.
+\end{proof}
+
+\section{One prime in every row}\label{s:one}
+\begin{theorem}\label{t:one}
+For any fixed prime $p$, uniformly for all rows with $V\ge1$,
+\begin{align*}
+ \sup_{j\in\Z}\left|\Prob_n(Y_p=j)-V^{-1/2}\ph((j-M)/\sqrt V)\right|&\ll_p V^{-1},\\
+ \sup_{x\in\R}\left|\Prob_n(Y_p\le x)-\Phi((x-M)/\sqrt V)\right|&\ll_p V^{-1/2}.
+\end{align*}
+\end{theorem}
+\begin{proof}
+Sample $m+1$ uniform independent digits of $k$ and condition on $X_{m+1}=0$, that is, $k\le n$. This event has probability $N/p^{m+1}\ge1/p$. Given $X_{i-1}$, the probability of $X_i=1$ before conditioning is $a_i+X_{i-1}/p$, with $a_i=(p-1-d_{i-1})/p$. Averaging the last digit gives a terminal weight as in Lemma~\ref{l:four}. Hence the conditional characteristic function satisfies
+\begin{equation}\label{eq:large}
+       |\E_n\exp(\ii tY_p)|\ll_p\exp(-c_p Vt^2)
+       \qquad(|t|\le\pi).
+\end{equation}
+
+For small complex $z$ tilt by $\exp(z\sum_{h\le i}X_h)$. The resulting normalized weight of state one is $q_i$, obtained from
+\[
+ q_0=0,\quad b_i=a_i+q_{i-1}/p,\quad
+ D_i=1+(\ee^z-1)b_i,\quad q_i=\ee^z b_i/D_i
+       \quad (1\le i\le m).
+\]
+In particular $q_i(0)=1-u_i$. The logarithm of the conditional moment generating function, zero at the origin, is
+\[
+ K(z)=\sum_{i=1}^m \log D_i+
+     \log\frac{1-a_{m+1}-q_m(z)/p}{1-a_{m+1}-q_m(0)/p}.
+\]
+It is analytic on a disc of radius depending only on $p$. Here are details giving uniform control even for long extreme runs. On a fixed small complex neighbourhood of $[0,1]$ in the $q$-variable the derivative of the update with respect to $q_{i-1}$ is $\ee^z/(pD_i^2)$, of modulus at most $\rho<1$ for small $|z|$. At input $q_{i-1}(0)$ the change is $(\ee^z-1)u_i(1-u_i)/(1+(\ee^z-1)(1-u_i))$. Thus
+\[
+ |q_i(z)-q_i(0)|\le \rho|q_{i-1}(z)-q_{i-1}(0)|
+                          +C_p|z|u_i(1-u_i).
+\]
+Induction keeps all inputs in the chosen neighbourhood, and the sum of the changes is $O_p(|z|V)$. The terminal denominator is at least $1/p$, and its logarithmic contribution is $O_p(|z|)$.
+
+For $0\le v\le1$ the second derivative in $z$ of $\log(1+(\ee^z-1)v)$ is $O(|v(1-v)|)$ on this disc. The derivative in $v$, even in a small complex neighbourhood, is $O(|z|)$. Comparing $b_i(z)$ with $b_i(0)$ and summing gives
+\[
+              |K(z)-Mz|\ll_p V|z|^2+|z|.
+\]
+Cauchy's estimates on a smaller fixed disc bound the remainder after the quadratic term by $O_p(V|z|^3)$ for $V\ge1$. By Lemma~\ref{l:finite}, $K'(0)=M+O_p(1)$ and $K''(0)=V+O_p(1)$. For $|t|$ small we can therefore compare the exponentials on the segment from $\ii tM-Vt^2/2$ to $K(\ii t)$. Both endpoint moduli are bounded by \eqref{eq:large} with adjusted constants. We get
+\begin{equation}\label{eq:near}
+ \big|\E_n\ee^{\ii tY_p}-\ee^{\ii tM-Vt^2/2}\big|
+   \ll_p (|t|+V|t|^3)\exp(-c_p Vt^2).
+\end{equation}
+Away from zero up to $\pi$ this follows from \eqref{eq:large} alone.
+
+Integrate \eqref{eq:near} and add the exponentially small Gaussian Fourier tail outside $[-\pi,\pi]$. Fourier inversion gives the local estimate. For the distribution function, restrict to $|j-M|\le V$. Chebyshev's inequality gives total omitted probability $O_p(V^{-1})$ for large $V$. Sum the inversion formula on any subinterval of this range. The geometric sum on $[-\pi,\pi]$ has modulus $\ll1/|t|$, so the integrated error is $O_p(V^{-1/2})$. There are $O(V)$ Gaussian Fourier tails. Finally the error in replacing the Gaussian lattice sum by its integral is $O(V^{-1/2})$ by total variation. Bounded $V\ge1$ is covered by increasing the constants.
+\end{proof}
+
+\subsection*{Proof of the second part of Theorem~\ref{t:fix}}
+Under uniform independent low digits $d_0,\ldots,d_{a-1}$, the variable $u_i$ is uniform on $\{1/P_i,\ldots,1\}$ and
+\begin{equation}\label{eq:ev}
+ \E V_p(a)=\kappa_p a+O_p(1),\qquad \kappa_p=\frac{p+1}{6(p-1)} .
+\end{equation}
+Indeed $\E u_i(1-u_i)=(1-P_i^{-2})/6$. Changing digit $j$ alters $\sum_i u_i(1-u_i)$ by at most $\sum_{i>j}(p-1)p^{j-i}=1$. Thus
+\begin{equation}\label{eq:conc}
+ \Prob\{|V_p(a)-\E V_p(a)|\ge z\}\le 2\exp(-c_p z^2/a).
+\end{equation}
+To see this directly, expose the digits in turn. Each increment of the conditional expectations has mean zero conditionally and is bounded in absolute value by $D=(p+1)/(p-1)$. Convexity on $[-D,D]$ bounds its conditional exponential moment by $\cosh(tD)\le \exp(t^2D^2/2)$. Multiply and optimize in $t$ for the two tails.
+
+The low $L$ bits of a uniform row of the dyadic block are independent, and $\kappa_2=1/2$. Outside the asserted exceptional set, $|V-L/2|\le\delta L$ for any small fixed $\delta>0$. The change $M-c$ is bounded by one. The two normal distribution functions at these parameters differ by $O(\delta+L^{-1/2})$, by boundedness of $\ph(x)$ and $x\ph(x)$. Apply Theorem~\ref{t:one} and take $\delta$ small in terms of $\epsilon$.\hfill$\square$
+
+\begin{corollary}\label{c:all}
+For fixed $p$, the set of possible weak limits of $(Y_p-M)/\sqrt m$ along sequences of rows tending to infinity consists exactly of centered Gaussians of variance $v$ with
+\[
+    0\le v\le v_p^*,\qquad
+    v_2^*=2/3,\quad v_p^*=\frac{p+1}{4(p-1)}\quad(p>2).
+\]
+Variance zero means a point mass. For a finite list of primes every joint subsequential limit of these standardized variables is a product of such laws.
+\end{corollary}
+\begin{proof}
+Extract a subsequence along which each $V/m$ converges. The bounds follow from the argument for \eqref{eq:max} and $u_i(1-u_i)\le 1/4$. Theorem~\ref{t:one} applies to positive limiting variance, and Lemma~\ref{l:finite} suffices at zero. For each single prime take $a=\lfloor mv/v_p^*\rfloor$. Use the lowest $a$ digits from the witness for \eqref{eq:max} for $p=2$ and $a>0$, or use digits $(p-1)/2$ for odd $p$. In the odd case $u_i$ approaches $1/2$ geometrically. Fill the remaining digits below the leading one with zeros. Their total contribution to $V$ is bounded, so $V=a v_p^*+O_p(1)$. The final assertion follows from the joint characteristic function estimate \eqref{eq:low} below at $H=n+1$, which holds for all rows, with $m$ taken separately at each prime.
+\end{proof}
+
+\section{A local law with several primes}\label{s:joint}
+
+Let $\mathcal P$ be a fixed set of $s\ge 1$ distinct primes. For $1\le H\le n+1$ draw $k$ uniformly from $0\le k<H$. Set
+\[
+  \ell=\log H,\quad m_p=\lfloor\log_p H\rfloor,\quad
+  M_p=M_p(m_p),\quad V_p=V_p(m_p),\quad
+  T_p(k)=\sum_{i=1}^{m_p} X_{p,i}(k),
+\]
+now displaying the prime subscript on the borrow. Denote the probability by $\Prob_{n,H}$. Write $G_v(x)=v^{-1/2}\ph(x/\sqrt v)$. The following hypothesis tests just a short digit prefix, starting with the least significant digit. Fix $\eta>0$ and assume
+\begin{equation}\label{eq:density}
+ V_p\left(\left\lfloor \frac{\ell}{3s\log p}\right\rfloor\right)\ge \eta\ell
+            \qquad(p\in\mathcal P).
+\end{equation}
+The expression on the left uses \eqref{eq:v}. It is bounded above by $V_p$.
+
+\begin{theorem}\label{t:joint}
+Uniformly over rows and prefixes satisfying \eqref{eq:density}, over intervals $I\subseteq[0,1)$, and over $\vec j=(j_p)_{p\in\mathcal P}\in\Z^s$, as $H\to\infty$,
+\begin{equation}\label{eq:llt}
+ \Prob_{n,H}\{k/H\in I,\ T_p=j_p\ (\forall p)\}
+ = |I|\prod_{p\in\mathcal P}G_{V_p}(j_p-M_p)+o(\ell^{-s/2}).
+\end{equation}
+For $H=n+1$ this gives the joint local law of $Y_p$ themselves. For general $H$ it gives a mixture of at most $s+1$ products of normal densities, as described below.
+\end{theorem}
+
+For $i>m_p$ the condition for a borrow is simply $k\ge r_{p,i}$. These thresholds are nondecreasing. All thresholds strictly below $H$ in this range coincide, since successive increments are multiples of $p^i>H$. With $h_p=r_{p,m_p+1}$ and $D_p=\#\{i>m_p:r_{p,i}<H\}$ one obtains the exact identity
+\begin{equation}\label{eq:jump}
+                  Y_p=T_p+D_p\1_{\{k\ge h_p\}} .
+\end{equation}
+Cut $[0,1)$ at each $h_p/H$ strictly inside it. In \eqref{eq:llt} on each half-open piece replace $j_p$ by $j_p-D_p$ if the jump has occurred, then sum the formulas. For a full row there are no jumps. The interval weight in the local law is important when some $D_p$ is large.
+
+For fixed $\tau>0$ and small enough $\eta$, \eqref{eq:density} holds simultaneously for $n^\tau\le H\le n+1$ except for $O(X^{1-c})$ rows in $[X,2X)$, for some $c>0$. In fact, for each prime there are only $O(\log X)$ truncation lengths to check and all are $\gg\log X$. Since $p^a\le X$ for these short lengths for large $X$, the probability of any event depending on $n\bmod p^a$ is at most twice that in the uniform model. Now use \eqref{eq:ev} and \eqref{eq:conc} and sum over the lengths.
+
+\subsection{The central frequencies}
+
+For completeness we give a block argument that allows different functions at every digit and varying intervals of integration. Write $\|x\|$ for the distance to the nearest integer.
+
+\begin{lemma}\label{l:block}
+For every $p\in\mathcal P$ and $1\le i\le m_p$, let $f_{p,i}$ be real, one-periodic and of mean zero. Suppose their sup norms and variations on the circle are bounded by a fixed constant. Set
+\[
+  S_p(y)=\sum_{i=1}^{m_p} f_{p,i}(y/p^i),\qquad
+  W_p=p^{-m_p}\int_0^{p^{m_p}} S_p(y)^2\,dy.
+\]
+Then, uniformly in the functions and intervals $I\subseteq[0,1)$,
+\[
+ \int_I \exp\left(\frac{\ii}{\sqrt\ell}\sum_p S_p(Hx)\right)\,dx
+       =|I|\exp\left(-\frac{\sum_p W_p}{2\ell}\right)+o(1).
+\]
+\end{lemma}
+\begin{proof}
+\emph{Removing terms and smoothing.}
+For a pair of terms at one prime, $i\le j$, their product integral divided by $p^j$ over a period of length $p^j$ is $O(p^{i-j})$. The primitive of the first factor is bounded by $O(p^i)$ since the mean vanishes, and integration by parts against the second gives the bound even for a partial period, with the same divisor $p^j$. Consequently its average over $[0,H]$ differs from its period average by $O(p^i/H)$. Summed over all pairs, the latter errors cost $O(1)$. Any $r$ terms at one prime therefore have squared $L^2$ norm $O(r)$, on the full period with normalized measure and on $[0,H]$ with normalized measure. The same order on $[0,H]$ holds for $r$ terms distributed among the fixed primes by Cauchy--Schwarz.
+
+Replace every function by its Fej\'er mean of degree at most $D$. This preserves the bounds on norm and variation. The $L^1$ error per period is at most $\delta_D\to0$ uniformly, by integrating the translation bound $\|f(\cdot+h)-f\|_1\le\operatorname{Var}_{\rm TV}(f)\|h\|$ against the Fej\'er kernel. A product of two errors averaged over the longer period is $O(\min(\delta_D,p^{i-j}))$. Thus the squared norm of the sum of errors divided by $\ell$ is
+\[
+    O\left(\ell^{-1}+\sum_{h\ge0}\min(\delta_D,p^{-h})\right)
+\]
+for each prime. This tends to zero as $H\to\infty$ followed by $D\to\infty$. Cauchy--Schwarz also controls the change of $W_p/\ell$. It suffices to treat a fixed $D$.
+
+\emph{Separating scales.}
+Let $L=\log_2 H$. Assign the term indexed by $p,i$ the scale $\log_2(H/p^i)$, so its Fourier modes have frequencies $hH/p^i$, $1\le |h|\le D$, in cycles per unit $x$. There are $O(1)$ terms in every unit of scale. Use blocks $[a,a+b)$ of length $b=\lfloor L^{1/6}\rfloor$, separated by gaps of length $g=\lceil 10\log_2 L\rceil$. Start at $a=g$, and drop all gaps and any incomplete last block. This removes $o(L)$ terms, negligible in both sides by the preceding bounds.
+
+Let $B_j$ be the sum in block $j$, evaluated at $Hx$. Use the dyadic filtration after this block at depth $\lfloor a+b+g/2\rfloor$ and the initial depth $\lfloor g/2\rfloor$ before the first block. Replacing $B_j$ by its conditional average $\wt B_j$ on the finer cells has sup error $O_D(b2^{-g/2})$, by the derivative bound on its modes. On the preceding cells the average of each mode is $O_D(2^{-g/2})$ by integration. Replace $\1_I$ by a union of initial cells with $L^1$ error $O(2^{-g/2})$.
+
+\emph{Conditional second moments.}
+Let $A_j$ be the sum, over primes separately, of the second moments of the block on their full periods. It is the contribution of the same-prime frequency pairs with zero sum. It is nonnegative and $O_D(b)$. We claim that, writing $\E_{j-1}$ for averaging on the preceding cells,
+\begin{equation}\label{eq:block}
+          \sum_j\|\E_{j-1}\wt B_j^2-A_j\|_\infty=o(L).
+\end{equation}
+Replacing $\wt B_j$ by $B_j$ costs $O_D(b^2 2^{-g/2})$ per block. A nonzero same-prime sum of two frequencies has modulus at least $2^a$ by divisibility. For different primes, fix $0<\delta<1/2$. Unless the sum has modulus smaller than $\delta$ times the larger absolute frequency, its cell average is $O_D(2^{-g/2}/\delta)$. The contribution of all such pairs is $O_D(L b 2^{-g/2}/\delta)$.
+
+For an exceptional mixed pair, necessarily
+\[
+     |i\log p-i'\log q-\log|h/h'||\le 2\delta.
+\]
+For each $p\ne q,h,h'$ the number of such pairs in \emph{all} the blocks is $O_D(\delta L)+o_D(L)$ for fixed small $\delta$. Indeed $i\log p/\log q$ is uniformly distributed modulo one by irrationality of $\log p/\log q$ (each nonconstant exponential average is a geometric sum divided by its length). Count first in the entire initial segment $1\le i\le m_p$. For small enough $\delta$ there is at most one $i'$ per $i$. Use the trivial bound for these terms and then let $\delta\downarrow0$ to prove \eqref{eq:block}.
+
+\emph{Assembly.}
+Taylor expansion of $\exp(\ii\wt B_j/\sqrt{\ell})$ to second order and conditional expectation allow its replacement, starting at the last block, by $1-A_j/(2\ell)$. Earlier factors and the initial interval indicator are measurable on the preceding cells. The linear errors sum to $O_D(L2^{-g/2}/\sqrt\ell)$, the quadratic errors are $o(1)$ by \eqref{eq:block}, and the cubic remainders total $O_D(b^2/\sqrt L)$. The deterministic factors lie in $[0,1]$ for large $H$. Their product differs by $o(1)$ from $\exp(-\sum_j A_j/(2\ell))$. Cross-block same-prime averages total $O_D(L2^{-g})$ by geometric decay and the separating gaps. Restoring the omitted terms changes the sum of the second moments by $o(L)$. This proves the assertion first for the polynomials and then for the original functions.
+\end{proof}
+
+Apply the lemma with $f_{p,i}(y)=z_p(\1_{\{\{y\}\ge u_{p,i}\}}-(1-u_{p,i}))$ for bounded real $z_p$, where $\{y\}$ is the fractional part. Except at endpoints, substituting $k=\lfloor Hx\rfloor$ gives exactly the desired borrow indicators, since each $r_{p,i}$ is an integer. The full-period product formula of Lemma~\ref{l:finite} gives $W_p=z_p^2(V_p+O_p(1))$. Passing from $x\in I$ to $k/H\in I$ costs at most $2/H$. Thus the centered characteristic function at $\vec z/\sqrt\ell$ with this interval restriction, normalized by $H$, is
+\begin{equation}\label{eq:low}
+       |I|\exp\left(-\sum_p z_p^2V_p/(2\ell)\right)+o(1)
+\end{equation}
+uniformly for $\vec z$ in compact sets. This step requires no restriction on the digits of the row. At $H=n+1$ an extra level relative to $\lfloor\log_p n\rfloor$ occurs only if $n+1$ is a power of $p$. That level has $u_i=1$ and contributes zero.
+
+\subsection{The full frequency range}
+\begin{lemma}\label{l:high}
+Assume \eqref{eq:density}. Uniformly for $\vec t\in[-\pi,\pi]^s$ and intervals $I\subseteq [0,1)$, with positive constants depending on $\mathcal P,\eta$,
+\[
+ \left|\frac{1}{H}\sum_{k/H\in I}\exp\left(\ii\sum_p t_p T_p(k)\right)\right|
+                  \le C\exp(-c\ell|\vec t|^2).
+\]
+Here $|\cdot|$ denotes Euclidean length.
+\end{lemma}
+\begin{proof}
+Set $U=H^{1/(3s)}$, $a_p=\lfloor\log_p U\rfloor$ and $Q_p=p^{a_p}$. Truncate each factor of the integrand at $a_p$ digits, calling the resulting periodic functions $G_p$. For their normalized Fourier coefficients on $\Z/Q_p\Z$, Lemma~\ref{l:four} gives
+\[
+             \max_\xi |\widehat G_p(\xi)|
+                    \le C\exp(-c\ell\, t_p^2).
+\]
+If $C_p(h)=Q_p^{-1}\sum_{k<Q_p}G_p(k+h)\overline{G_p(k)}$, finite Parseval gives
+\[
+     \frac{1}{Q_p}\sum_{h<Q_p}|C_p(h)|^2
+       =\sum_\xi |\widehat G_p(\xi)|^4\le\max_\xi|\widehat G_p(\xi)|^2.
+\]
+
+Write $A(k)$ for the original unrestricted exponential. For $1\le h\le J\le\min Q_p$ compare $A(k+h)\overline{A(k)}$ to the product of truncated correlations before averaging. A change at a level $i>a_p$ requires crossing a multiple of $p^i$ or a number congruent to $r_{p,i}$ modulo $p^i$. Modulo $Q_p$ these boundaries lie at just two residues, zero and $n+1$. Thus the fraction of $k$ lost, measured relative to $H$, is $O(\sum_p h/Q_p+h/H)$. Over any interval of integers the product of truncated correlations has mean $\prod_p C_p(h)$ on each complete period by the Chinese remainder theorem. The final partial period contributes at most $O(\prod Q_p/H)=O(H^{-2/3})$ after normalization by $H$.
+
+Apply the elementary differencing inequality to $A(k)\1_{\{k/H\in I\}}$ extended by zero. Indeed average $J$ translates, use Cauchy--Schwarz on their support of length at most $H+J$, then expand the square. For any chosen $p_*$ the square of the quantity in the lemma is at most a constant times
+\[
+    J^{-1}+J/U+H^{-2/3}+\frac1J\sum_{h=1}^J |C_{p_*}(h)|.
+\]
+The shifted intersection remains an interval, and the other correlation factors have modulus at most one. Choose $p_*$ maximizing $|t_p|$. The last term is at most
+$C\sqrt{Q_{p_*}/J}\exp(-c\ell|\vec t|^2/s)$ by Parseval and Cauchy--Schwarz. Take $J=\lfloor(\min Q_p)\exp(-c'\ell|\vec t|^2)\rfloor$ with $c'>0$ sufficiently small that $J\gg U^{1/2}$ on the entire cube and $c'<c/s$. All terms have the required decay, after adjusting constants and taking the square root.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{t:joint}}
+Use lattice Fourier inversion and change variables to $\vec z=\sqrt\ell\,\vec t$. On bounded sets \eqref{eq:low} gives uniform convergence of the difference from the Gaussian integrand to zero. On the complement, Lemma~\ref{l:high} and $V_p\ge\eta\ell$ bound both integrands in modulus by $C\exp(-c|\vec z|^2)$, extending the lattice integrand by zero outside its cube. Hence the integrated error is $o(1)$ uniformly, including after multiplication by the phase of the target lattice point. The Jacobian is $\ell^{-s/2}$. This proves \eqref{eq:llt}, and \eqref{eq:jump} proves the assertion for actual valuations.\hfill$\square$
+
+\section{The prime where the product crosses}\label{s:cut}
+
+Let $p_1=2,p_2=3,\ldots$ denote the primes in increasing order and put
+\[
+   C_r=\sum_{j\le r}\kappa_{p_j}\log p_j,\qquad
+   S_r(n,k)=\sum_{j\le r}Y_{p_j}\log p_j,\qquad
+   L_n=\log n .
+\]
+Write $R_j(n;H)=\Prob_{n,H}(B(n,k)=j)$. The following describes all fixed power scales and also a transition at each critical scale.
+
+\begin{theorem}\label{t:crit}
+Fix $0<\theta\le1$ and a real parameter $\lambda$. Set
+\[
+ H=H(n,\lambda)=\min\left(n+1,
+     \left\lfloor n^\theta\exp(\lambda\sqrt{L_n})\right\rfloor\right).
+\]
+For $\theta=1$ restrict to $\lambda\le0$. If $4/\theta$ is not integral, put $r=\lceil 4/\theta\rceil$. Then $R_{p_r}(n;H)\to1$ in probability.
+
+If $r=4/\theta$ is integral, define $A_H=\sum_{j\le r}M_{p_j}(m_{p_j})\log p_j$, where $m_p=\lfloor\log_p H\rfloor$, and
+\[
+       W_n=\frac{A_{H(n,0)}-\tfrac r2\log H(n,0)}{\sqrt{\theta C_r L_n}}.
+\]
+Then $W_n\dlt Z/\sqrt 2$ and
+\begin{align}
+ R_{p_r}(n;H)&=\Phi\left(W_n+\frac{r\lambda}{2\sqrt{\theta C_r}}\right)
+                           +\negl, \label{eq:critical}\\
+ R_{p_{r+1}}(n;H)&=1-R_{p_r}(n;H)+\negl. \nonumber
+\end{align}
+The errors tend to zero in probability uniformly on every compact interval of allowed $\lambda$.
+\end{theorem}
+
+\begin{proof}
+\emph{Uniform estimates on the digits of the row.}
+Take any fixed finite set of primes containing the first $r+1$. The row variable $n$ lies in $[X,2X)$. In the range of $\lambda$ under consideration, $a=m_p$ differs from $a_0=\lfloor\theta\log_p X\rfloor$ by $O(\sqrt{\log X})$. Equations \eqref{eq:ev}--\eqref{eq:conc} and the bounded contribution of each extra position give
+\begin{equation}\label{eq:typ}
+      V_p(m_p)/L_n=\theta\kappa_p/\log p+\negl
+\end{equation}
+uniformly over this range. Here $p^{a_0}\le X$, so the comparison with independent digits costs at most a factor two in exceptional probabilities.
+
+With probability tending to one all the jumps $D_p$ in \eqref{eq:jump} are $O(\log\log X)$ simultaneously, even over all prefix lengths. Indeed $D_p\ge d$ implies $n\bmod p^{m_p+d}<p^{m_p+1}$ with $p^{m_p+d}\le n$. For each possible value of $m_p$ the probability is $O_p(p^{1-d})$ by counting residues, since $p^{m_p+d}\le 2X$. Sum over $O_p(\log X)$ lengths and take $d=\lceil 4\log_p\log X\rceil$.
+
+\emph{Fluctuations within the row.}
+For each fixed $j\le r+1$ put $A_H^{(j)}=\sum_{i\le j}M_{p_i}(m_{p_i})\log p_i$. It follows from \eqref{eq:low}, \eqref{eq:typ} and the jump bound that
+\begin{equation}\label{eq:inside}
+  \sup_x\left|\Prob_{n,H}
+   \left\{\frac{S_j-A_H^{(j)}}{\sqrt{\theta C_j L_n}}\le x\right\}
+    -\Phi(x)\right|=\negl.
+\end{equation}
+For clarity, outside a set of probability tending to zero, one may impose deterministic tolerances tending to zero in \eqref{eq:typ} and the stated jump bound. Along every sequence of rows and allowed prefixes satisfying these tolerances, \eqref{eq:low} with coefficients proportional to $\log p_i$ gives convergence of the characteristic functions to the standard normal one. The continuity theorem and continuity of the limit give uniform convergence in $x$. Choosing an offending sequence if necessary proves uniformity in the prefix parameter.
+
+\emph{Fluctuations between rows.}
+If $d_{p,h}$ denotes digit $h$ of $n$ in base $p$, then \eqref{eq:m} yields
+\begin{equation}\label{eq:dshift}
+  M_p(a)-a/2
+   =-\frac{1}{p-1}\sum_{h<a}\big(d_{p,h}-(p-1)/2\big)+O_p(1).
+\end{equation}
+Apply Lemma~\ref{l:block} with length $X$ to the sum on the right at $a_0$, weighted by $\log p$, with a fixed real Fourier parameter. In detail the digit is $\lfloor p\{(X+Xx)/p^{h+1}\}\rfloor$ for $n=X+\lfloor Xx\rfloor$. The shifts $X/p^{h+1}$ are absorbed in the periodic functions, and all unused terms are zero. Over one full period the digits at a fixed prime are independent uniform digits, each with variance $(p^2-1)/12$. The total period variance for the weighted sum over $p\le p_j$ is
+\[
+  \sum_{p\le p_j} (\log p)^2\lfloor\theta\log_p X\rfloor
+          \frac{p+1}{12(p-1)}
+     =\tfrac12\theta C_j\log X+O_j(1).
+\]
+Since the truncation lengths at $\lambda=0$ differ from $a_0$ by $O(1)$, this proves the claimed limit for $W_n$ and its analogue for any fixed $j$.
+
+The additional centered sums in \eqref{eq:dshift} between $a_0$ and $m_p$ are $o_{\Prob}(\sqrt{\log X})$ uniformly in $\lambda$. Indeed each is a sum of $O(\sqrt{\log X})$ bounded centered digits. The joint probabilities of digit patterns up to the largest relevant position are at most a constant times those under uniform independent digits, since $p^{m_p}\le 2X+1$. Use the exponential bound from the convexity argument following \eqref{eq:conc} at height $\epsilon\sqrt{\log X}$, then sum over the possible lengths. It follows that
+\[
+ A_H^{(j)}=A_{H(n,0)}^{(j)}
+       +\tfrac j2\lambda\sqrt{L_n}+o_{\Prob}(\sqrt{L_n}).
+\]
+
+\emph{Identifying the crossing.}
+The leading term of $A_H^{(j)}$ is $(j\theta/2)L_n$ in probability. Hence by \eqref{eq:inside} the chance of crossing $2L_n$ is asymptotically zero for $j\theta<4$ and one for $j\theta>4$. For $r\theta=4$ the displacement of the mean from the threshold in units of the conditional standard deviation is $W_n+r\lambda/(2\sqrt{\theta C_r})+\negl$. Using $\{B(n,k)\le p_j\}=\{S_j>2L_n\}$ and taking differences proves the theorem.
+\end{proof}
+
+Taking $\theta=1,\lambda=0$ and adding back the single endpoint $k=n$ proves Theorem~\ref{t:first}. At $\theta=4/5$ one obtains the same two-prime phenomenon with $11$ and $13$. For $4/5<\theta<1$ the cutoff concentrates at $11$.
+
+\section{Verification and scope}
+
+The Lean project \href{https://github.com/IulianRobert94/pascal-row-laws}{pascal-row-laws} includes the exact period identities for dividing moduli, the binary second-moment bound, the normal separation argument, the sharp and typical moment bounds \eqref{eq:max}--\eqref{eq:ms}, the count $2^L$ of exceptional rows for a single fixed tolerance, and the formal negation of the asymptotic statement of \cite{SW}, Theorem 2.1, as printed in version 1. Its top-level file \file{RowLaws.lean} prints the axiom dependencies. It uses Mathlib and the usual Lean axioms only. The positive limit theorems, including the second part of Theorem~\ref{t:fix}, are mathematical proofs in this paper. They have not been formalized here.
+
+Two Python programs independently check finite identities. One compares direct binomial valuations, a two-state recursion and the period formula. The other checks the four-digit construction and the high-digit jumps. Neither computation is a hypothesis of the results.
+
+\paragraph{Acknowledgements.}
+OpenAI Codex was used as a research, proof development, verification and writing tool. The author is responsible for the statements and their interpretation.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{DS} M.~Drmota and L.~Spiegelhofer.
+\href{https://arxiv.org/abs/2501.00850}{The joint distribution of binary and ternary digits sums}.
+arXiv:2501.00850.
+\bibitem{E} P.~Erd\H{o}s.
+\href{https://static.renyi.hu/~p_erdos/1979-23.pdf}{Some unconventional problems in number theory}.
+\emph{Acta Math. Acad. Sci. Hungar.} 33 (1979), 71--80, especially p.~77.
+\bibitem{Li} E.~Li.
+\href{https://arxiv.org/abs/2606.08216}{Erd\H{o}s Problem 684 at Density One: Small-prime Parts of Binomial Coefficients and Gaussian Fluctuations}.
+arXiv:2606.08216.
+\bibitem{MS} C.~M\"ullner and A.~Shubin.
+\href{https://arxiv.org/abs/2612.39654}{Local theorem for primes in several bases}.
+arXiv:2612.39654.
+\bibitem{R} E.~Rowland.
+\href{https://arxiv.org/abs/1704.05872}{A matrix generalization of a theorem of Fine}.
+\emph{Integers} 18A (2018), A18.
+\bibitem{SW} L.~Spiegelhofer and M.~Wallner.
+\href{https://arxiv.org/pdf/1710.10884v1}{Divisibility of binomial coefficients by powers of two}.
+arXiv:1710.10884v1 (30 October 2017), (1.2)--(1.3) and Theorem 2.1, p.~3.
+See also the \href{https://doi.org/10.1016/j.jnt.2018.04.010}{related journal record}.
+\bibitem{SW2} L.~Spiegelhofer and M.~Wallner.
+\href{https://arxiv.org/abs/2005.07167}{The binary digits of n+t}.
+arXiv:2005.07167.
+\end{thebibliography}
+\end{document}

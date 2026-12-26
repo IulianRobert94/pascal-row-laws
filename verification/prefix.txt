@@ -1,0 +1,5 @@
+p= 2, four-digit blocks=    8, prefixes with jump >= 2: 542
+p= 3, four-digit blocks=   63, prefixes with jump >= 2: 62
+p= 5, four-digit blocks=  575, prefixes with jump >= 2: 18
+p= 7, four-digit blocks= 2303, prefixes with jump >= 2: 15
+p=11, four-digit blocks=14399, prefixes with jump >= 2: 0
